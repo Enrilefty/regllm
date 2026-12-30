@@ -6,6 +6,7 @@ All notable changes to this project are recorded here.
 
 ### Added
 
+- [Write your own provision files](docs/your-own-files.md) with a tested template for sources regllm reads from your own copies (#27).
 - Document external call-transcript compliance checks and add three synthetic Voicegate-style fixtures with offline build and grounding tests (#323).
 - Add an optional local Regulus adapter for redacting internal memo titles and text before hashing (#57). The build command is unchanged.
 - `regllm eval --fail-under SCORE` exits 1 when the overall score is below SCORE, so CI can stop on a low score (#284).

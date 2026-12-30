@@ -214,6 +214,8 @@ should stay inside your firm. This is our reading of each source's terms, not
 legal advice: see [docs/legal-positions.md](docs/legal-positions.md) and
 [docs/sources.md](docs/sources.md).
 
+[Write your own provision files](docs/your-own-files.md) with a template you can copy.
+
 ### Planned: South Korea and New Zealand
 
 These two are on the roadmap. They are **not supported yet**: regllm has no

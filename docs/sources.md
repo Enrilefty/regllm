@@ -12,6 +12,8 @@ use a different `-o` folder to keep both.
 
 ## At a glance
 
+For sources marked `user-files`, [write a provision file from your own copy](your-own-files.md).
+
 | Source (`--source`) | Covers | Position | Attribution written to `source_licence` | Limits regllm enforces |
 | --- | --- | --- | --- | --- |
 | `ecfr` | US Code of Federal Regulations (SEC rules are in 17 CFR, plus CFTC, CFPB, FinCEN and others) | `ships`: US government work, public domain | Source: Electronic Code of Federal Regulations (eCFR), ecfr.gov, current as of {date}. US Government work, public domain; not the official legal edition. | 1 request per second; backs off on HTTP 429/503 using `Retry-After` |

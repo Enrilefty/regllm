@@ -16,6 +16,8 @@ Each file is markdown with YAML front matter carrying the provision metadata
 `source_url`, `source_licence`, `retrieved_at`); the body is the provision
 text.
 
+To try a rule of your own, [copy the provision template](../../docs/your-own-files.md).
+
 To fetch the same sections yourself:
 
 ```sh
