@@ -309,8 +309,9 @@ def test_crosswalk_rejects_unknown_provision_and_same_jurisdiction(tmp_path: Pat
         validate_crosswalk(load_crosswalk(same_jur_cw), provisions)
 
 
+@pytest.mark.parametrize("explicit_folders", [False, True])
 def test_cli_build_and_validate_detects_stale_provision(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], explicit_folders: bool
 ) -> None:
     corpus_dir = _copy_us_and_uk_corpus(tmp_path)
     out_dir = tmp_path / "out"
@@ -327,7 +328,10 @@ def test_cli_build_and_validate_detects_stale_provision(
     )
     assert rc == 0
     assert (out_dir / "crosswalk.json").is_file()
-    assert main(["validate", str(out_dir)]) == 0
+    validate = ["validate", str(out_dir)]
+    if explicit_folders:
+        validate.extend(["--provisions", str(out_dir), "--crosswalk", str(out_dir)])
+    assert main(validate) == 0
 
     # Mutate one linked provision's text in provisions.jsonl so its hash changes.
     provisions_path = out_dir / "provisions.jsonl"
@@ -341,7 +345,7 @@ def test_cli_build_and_validate_detects_stale_provision(
     write_jsonl(provisions_path, updated)
 
     capsys.readouterr()
-    rc_stale = main(["validate", str(out_dir)])
+    rc_stale = main(validate)
     captured = capsys.readouterr()
     assert rc_stale == 1
     assert "stale crosswalk link" in captured.err
@@ -432,6 +436,25 @@ def test_validate_warns_only_for_skipped_implicit_crosswalk(
     assert skipped.err.splitlines() == [
         f"WARN crosswalk {crosswalk} not checked: no provisions (pass --provisions)"
     ]
+
+
+def test_validate_missing_crosswalk_in_folder_precedes_record_failures(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "out"
+    assert main(["build", str(EXAMPLES_CORPUS), "-o", str(out)]) == 0
+    path = out / "provisions.jsonl"
+    amended = [dataclasses.replace(p, text=p.text + " Amended.") for p in read_provisions(path)]
+    write_jsonl(path, amended)
+    capsys.readouterr()
+
+    assert main(["validate", str(out)]) == 1
+    assert "FAIL " in capsys.readouterr().err
+
+    assert main(["validate", str(out), "--crosswalk", str(out)]) == 1
+    err = capsys.readouterr().err
+    assert f"crosswalk file not found: {out / 'crosswalk.json'}" in err
+    assert "FAIL " not in err
 
 
 def test_validate_crosswalk_requires_provisions_and_warns_unhashed(

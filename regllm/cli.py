@@ -410,8 +410,8 @@ def _parser() -> argparse.ArgumentParser:
         "--crosswalk",
         type=Path,
         default=None,
-        metavar="FILE",
-        help="crosswalk YAML or JSON file to check for stale links "
+        metavar="FILE_OR_DIR",
+        help="crosswalk YAML or JSON file or build output directory to check for stale links "
         "(default: crosswalk.json next to the records file, if present)",
     )
 
@@ -613,18 +613,20 @@ def _cmd_validate(args: argparse.Namespace) -> int:
     provisions = read_provisions(prov_path) if prov_path.is_file() else []
     if args.provisions and not provisions:
         raise RegllmError(f"no provisions read from {prov_path}")
+    cw_path = args.crosswalk or path.parent / CROSSWALK_FILE
+    if args.crosswalk and cw_path.is_dir():
+        cw_path = cw_path / CROSSWALK_FILE
+    has_crosswalk = cw_path.is_file()
+    if args.crosswalk and not has_crosswalk:
+        raise RegllmError(f"crosswalk file not found: {cw_path}")
+    if args.crosswalk and not provisions:
+        raise RegllmError("--crosswalk needs provisions: pass --provisions")
     report = run_checks(
         records, provisions, grounding_thresholds=_grounding_thresholds(args.grounding_threshold)
     )
     for record, fails in report.failed:
         for f in fails:
             print(f"FAIL {record.id} [{f.check}] {f.detail}", file=sys.stderr)
-    cw_path = args.crosswalk or path.parent / CROSSWALK_FILE
-    has_crosswalk = cw_path.is_file()
-    if args.crosswalk and not has_crosswalk:
-        raise RegllmError(f"crosswalk file not found: {cw_path}")
-    if args.crosswalk and not provisions:
-        raise RegllmError("--crosswalk needs provisions: pass --provisions")
     stale_links: list[str] = []
     if has_crosswalk and not provisions:
         print(
