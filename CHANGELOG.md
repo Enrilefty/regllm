@@ -34,6 +34,8 @@ All notable changes to this project are recorded here.
 
 - File sources (and fetched-page sources reading `--path`) refuse more than one `--url` instead of silently keeping the first (#335).
 
+- `export --to trl-dpo`, `azure-foundry-dpo` and `vertex-gemini-preference` now explain when preference pairs need compliance-check records with a verdict (#342).
+
 - Errors in a `.json` provision file that holds a list name the item (item N) they are about (#334).
 - Errors in a `.jsonl` provision file read by `regllm build` name the file and line number (#139).
 - Errors in a JSON crosswalk file name the link (links[N]) they are about (#329).
